@@ -13,7 +13,7 @@ The easiest way to run the project is using Docker. You don't need to install No
 
 1. **Clone the repository** (or extract the project folder):
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/havabasaslan/drive-verse-app.git
    cd rent-a-car
    ```
 
