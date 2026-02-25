@@ -1,0 +1,52 @@
+<!-- 
+    Login View
+    Provides a secure form for users to sign in to their accounts.
+    Includes a demo section for quickly filling in test account credentials.
+-->
+<div class="container section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-car-side auth-icon"></i>
+                <h1>Welcome Back</h1>
+                <p>Sign in to your DriveVerse account</p>
+            </div>
+            <form action="/auth/login" method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="email" name="email" value="<%= formData.email || '' %>" required
+                        class="form-control" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" name="password" required class="form-control"
+                        placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="/auth/register">Create one</a></p>
+            </div>
+            <div class="auth-demo">
+                <p class="demo-label">Demo Accounts:</p>
+                <div class="demo-accounts">
+                    <button class="btn btn-outline btn-sm" onclick="fillDemo('admin@driveverse.com', 'Admin123!')">
+                        <i class="fas fa-shield-halved"></i> Admin
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="fillDemo('john@example.com', 'Customer123!')">
+                        <i class="fas fa-user"></i> Customer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fillDemo(email, password) {
+        document.getElementById('email').value = email;
+        document.getElementById('password').value = password;
+    }
+</script>

@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: driveverse-postgres
+    environment:
+      POSTGRES_USER: driveverse
+      POSTGRES_PASSWORD: driveverse123
+      POSTGRES_DB: driveverse
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: driveverse-app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://driveverse:driveverse123@postgres:5432/driveverse
+      - REDIS_URL=redis://redis:6379
+      - SESSION_SECRET=rent_a_car_drive_verse_app_2026
+    depends_on:
+      - postgres
+      - redis
+    command: sh -c "npx prisma migrate deploy && npx prisma db seed && npm start"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: driveverse-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

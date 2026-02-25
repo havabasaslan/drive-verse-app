@@ -1,0 +1,51 @@
+<!-- 
+    Registration View
+    Allows new users to create an account by providing personal details.
+    Includes validation for email format and password matching.
+-->
+<div class="container section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-car-side auth-icon"></i>
+                <h1>Join DriveVerse</h1>
+                <p>Create your account and start your journey</p>
+            </div>
+            <form action="/auth/register" method="POST" class="auth-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName"><i class="fas fa-user"></i> First Name</label>
+                        <input type="text" id="firstName" name="firstName" value="<%= formData.firstName || '' %>"
+                            required class="form-control" placeholder="John">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName"><i class="fas fa-user"></i> Last Name</label>
+                        <input type="text" id="lastName" name="lastName" value="<%= formData.lastName || '' %>" required
+                            class="form-control" placeholder="Doe">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="email" name="email" value="<%= formData.email || '' %>" required
+                        class="form-control" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" name="password" required class="form-control"
+                        placeholder="Min. 6 characters" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword"><i class="fas fa-lock"></i> Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required class="form-control"
+                        placeholder="Repeat password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p>Already have an account? <a href="/auth/login">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+</div>

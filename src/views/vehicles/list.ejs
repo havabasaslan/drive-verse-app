@@ -1,0 +1,213 @@
+<!-- 
+    Vehicle Browse View
+    Lists available vehicles with filtering options (brand, transmission, category, dates).
+    Displays vehicle cards with summary info and availability status.
+    Includes client-side validation for date selection.
+-->
+<div class="container section">
+  <div class="page-header">
+    <h1><i class="fas fa-car"></i> Browse <span class="gradient-text">Vehicles</span></h1>
+    <p>Find the perfect vehicle for your journey</p>
+  </div>
+
+  <div class="filters-card">
+    <form action="/vehicles" method="GET" class="filters-form">
+      <div class="form-group">
+        <label>Brand</label>
+        <select name="brand" class="form-control">
+          <option value="">All Brands</option>
+          <% brands.forEach(b=> { %>
+            <option value="<%= b %>" <%=filters.brand===b ? 'selected' : '' %>><%= b %>
+            </option>
+            <% }); %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Transmission</label>
+        <select name="transmission" class="form-control">
+          <option value="">All</option>
+          <option value="MANUAL" <%=filters.transmission==='MANUAL' ? 'selected' : '' %>>Manual</option>
+          <option value="AUTOMATIC" <%=filters.transmission==='AUTOMATIC' ? 'selected' : '' %>>Automatic
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category" class="form-control">
+          <option value="">All Categories</option>
+          <% categories.forEach(cat=> { %>
+            <option value="<%= cat %>" <%=filters.category===cat ? 'selected' : '' %>><%= cat %>
+            </option>
+            <% }); %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Start Date & Time</label>
+        <input type="datetime-local" name="startDate" value="<%= filters.startDate || '' %>" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>End Date & Time</label>
+        <input type="datetime-local" name="endDate" value="<%= filters.endDate || '' %>" class="form-control">
+      </div>
+      <div class="form-group filter-actions">
+        <button type="submit" class="btn btn-primary" id="searchBtn"><i class="fas fa-search"></i> Search</button>
+        <a href="/vehicles" class="btn btn-outline">Clear</a>
+      </div>
+      <div id="searchError" style="color: #ff6b6b; font-size: 0.9rem; margin-top: 0.5rem; display: none;">
+        <i class="fas fa-exclamation-circle"></i> Minimum reservation duration is 24 hours.
+      </div>
+    </form>
+  </div>
+
+  <% if (!showResults) { %>
+    <div class="empty-state" style="padding: 4rem 2rem;">
+      <i class="fas fa-calendar-alt" style="font-size: 4rem; margin-bottom: 1.5rem; color: var(--primary);"></i>
+      <h3>Select Dates to Browse Vehicles</h3>
+      <p>Please enter your pickup and return dates above to see available vehicles.</p>
+    </div>
+    <% } else if (vehicles.length===0) { %>
+      <div class="empty-state">
+        <i class="fas fa-car-burst"></i>
+        <h3>No vehicles found</h3>
+        <p>Try adjusting your filters or check back later.</p>
+      </div>
+      <% } else { %>
+        <div class="vehicle-grid">
+          <% vehicles.forEach(vehicle=> { %>
+            <div class="vehicle-card<%= vehicle.eligible === false ? ' vehicle-ineligible' : '' %>"
+              data-category="<%= vehicle.category %>">
+              <div class="vehicle-card-image">
+                <% if (vehicle.imageUrl) { %>
+                  <img src="<%= vehicle.imageUrl %>" alt="<%= vehicle.brand %> <%= vehicle.model %>"
+                    style="width:100%;height:100%;object-fit:cover;">
+                  <% } else { %>
+                    <div class="vehicle-placeholder-img">
+                      <i class="fas fa-car"></i>
+                    </div>
+                    <% } %>
+                      <span class="vehicle-category-badge badge-<%= vehicle.category.toLowerCase() %>">
+                        <%= vehicle.category %>
+                      </span>
+              </div>
+              <div class="vehicle-card-body">
+                <h3 class="vehicle-card-title">
+                  <%= vehicle.brand %>
+                    <%= vehicle.model %>
+                </h3>
+                <div class="vehicle-card-details">
+                  <span><i class="fas fa-calendar"></i>
+                    <%= vehicle.year %>
+                  </span>
+                  <span><i class="fas fa-cog"></i>
+                    <%= vehicle.transmission %>
+                  </span>
+                  <span><i class="fas fa-id-card"></i>
+                    <%= vehicle.requiredLicense %>
+                  </span>
+                  <span><i class="fas fa-user-clock"></i>
+                    <%= vehicle.minAge %>+
+                  </span>
+                </div>
+
+                <% if (vehicle.eligible===false && vehicle.eligibilityReasons && vehicle.eligibilityReasons.length> 0) {
+                  %>
+                  <div class="vehicle-ineligible-notice">
+                    <% vehicle.eligibilityReasons.forEach(reason=> { %>
+                      <div><i class="fas fa-ban"></i>
+                        <%= reason %>
+                      </div>
+                      <% }); %>
+                  </div>
+                  <% } %>
+
+                    <div class="vehicle-card-footer">
+                      <span class="vehicle-price">$<%= vehicle.dailyRate %><small>/day</small></span>
+                      <% if (vehicle.eligible===false) { %>
+                        <span class="btn btn-outline btn-sm" style="opacity:0.5;cursor:not-allowed;">
+                          <i class="fas fa-ban"></i> Not Eligible
+                        </span>
+                        <% } else { %>
+                          <a href="/vehicles/<%= vehicle.id %>?startDate=<%= filters.startDate %>&endDate=<%= filters.endDate %>"
+                            class="btn btn-primary btn-sm">View Details</a>
+                          <% } %>
+                    </div>
+              </div>
+            </div>
+            <% }); %>
+        </div>
+
+        <!-- Pagination -->
+        <% if (pagination && pagination.totalPages> 1) { %>
+          <div class="pagination" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+            <% if (pagination.hasPrev) { %>
+              <a href="/vehicles?page=<%= pagination.prevPage %>&brand=<%= filters.brand %>&model=<%= filters.model %>&transmission=<%= filters.transmission %>&category=<%= filters.category %>&startDate=<%= filters.startDate %>&endDate=<%= filters.endDate %>"
+                class="btn btn-primary btn-sm"><i class="fas fa-chevron-left"></i> Previous</a>
+              <% } %>
+
+                <span class="btn btn-sm"
+                  style="cursor: default; background: #f8f9fa; border: 1px solid #dee2e6; color: #2d3436;">
+                  Page <%= pagination.page %> of <%= pagination.totalPages %>
+                </span>
+
+                <% if (pagination.hasNext) { %>
+                  <a href="/vehicles?page=<%= pagination.nextPage %>&brand=<%= filters.brand %>&model=<%= filters.model %>&transmission=<%= filters.transmission %>&category=<%= filters.category %>&startDate=<%= filters.startDate %>&endDate=<%= filters.endDate %>"
+                    class="btn btn-primary btn-sm">Next <i class="fas fa-chevron-right"></i></a>
+                  <% } %>
+          </div>
+          <% } %>
+
+            <% } %>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const startDateInput = document.querySelector('input[name="startDate"]');
+    const endDateInput = document.querySelector('input[name="endDate"]');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchError = document.getElementById('searchError');
+
+    function validateDates() {
+      const start = new Date(startDateInput.value);
+      const end = new Date(endDateInput.value);
+
+      if (startDateInput.value && endDateInput.value && !isNaN(start.getTime()) && !isNaN(end.getTime())) {
+        const diffMs = end - start;
+        const diffHours = diffMs / (1000 * 60 * 60);
+
+        if (diffHours < 24) {
+          searchBtn.disabled = true;
+          searchBtn.style.opacity = '0.5';
+          searchBtn.style.cursor = 'not-allowed';
+          searchError.style.display = 'block';
+          if (diffHours <= 0) {
+            searchError.innerHTML = '<i class="fas fa-exclamation-circle"></i> End date must be after start date.';
+          } else {
+            searchError.innerHTML = '<i class="fas fa-exclamation-circle"></i> Minimum reservation duration is 24 hours.';
+          }
+        } else {
+          searchBtn.disabled = false;
+          searchBtn.style.opacity = '1';
+          searchBtn.style.cursor = 'pointer';
+          searchError.style.display = 'none';
+        }
+      } else {
+        // If dates are incomplete, we don't block search but maybe we should? 
+        // Logic says "Search First", so empty dates = no results anyway. 
+        // We'll leave it enabled so they can submit empty dates to see the "Select Dates" prompt again if they want,
+        // or just to let the server handle strict validation if they try to bypass.
+        // Actually, better to just reset the button state.
+        searchBtn.disabled = false;
+        searchBtn.style.opacity = '1';
+        searchBtn.style.cursor = 'pointer';
+        searchError.style.display = 'none';
+      }
+    }
+
+    if (startDateInput && endDateInput) {
+      startDateInput.addEventListener('change', validateDates);
+      endDateInput.addEventListener('change', validateDates);
+      // Run once on load in case values are pre-filled
+      validateDates();
+    }
+  });
+</script>

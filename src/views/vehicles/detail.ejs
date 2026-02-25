@@ -1,0 +1,138 @@
+<!-- 
+    Vehicle Detail View
+    Presents in-depth information about a specific vehicle (specs, image, pricing).
+    Checks user eligibility (age, license) and displays appropriate warnings.
+    Allows users to proceed to reservation if eligible and logged in.
+-->
+<div class="container section">
+    <a href="/vehicles" class="btn btn-outline btn-sm" style="margin-bottom: 1.5rem;"><i class="fas fa-arrow-left"></i>
+        Back to Vehicles</a>
+
+    <div class="vehicle-detail">
+        <div class="vehicle-detail-image">
+            <% if (vehicle.imageUrl) { %>
+                <img src="<%= vehicle.imageUrl %>" alt="<%= vehicle.brand %> <%= vehicle.model %>"
+                    style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius);">
+                <% } else { %>
+                    <div class="vehicle-placeholder-img vehicle-placeholder-lg">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <% } %>
+                        <span class="vehicle-category-badge badge-<%= vehicle.category.toLowerCase() %> badge-lg">
+                            <%= vehicle.category %>
+                        </span>
+        </div>
+
+        <div class="vehicle-detail-info">
+            <h1>
+                <%= vehicle.brand %>
+                    <%= vehicle.model %>
+            </h1>
+
+            <div class="detail-specs">
+                <div class="spec-item">
+                    <i class="fas fa-calendar"></i>
+                    <span>Year</span>
+                    <strong>
+                        <%= vehicle.year %>
+                    </strong>
+                </div>
+                <div class="spec-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Transmission</span>
+                    <strong>
+                        <%= vehicle.transmission %>
+                    </strong>
+                </div>
+                <div class="spec-item">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Category</span>
+                    <strong>
+                        <%= vehicle.category %>
+                    </strong>
+                </div>
+                <div class="spec-item">
+                    <i class="fas fa-hashtag"></i>
+                    <span>Plate</span>
+                    <strong>
+                        <%= vehicle.plateNumber %>
+                    </strong>
+                </div>
+                <div class="spec-item">
+                    <i class="fas fa-id-card"></i>
+                    <span>License Required</span>
+                    <strong>
+                        <%= vehicle.requiredLicense %>
+                    </strong>
+                </div>
+                <div class="spec-item">
+                    <i class="fas fa-user-clock"></i>
+                    <span>Min. Age</span>
+                    <strong>
+                        <%= vehicle.minAge %>+
+                    </strong>
+                </div>
+            </div>
+
+            <div class="detail-price">
+                <span class="price-label">Daily Rate</span>
+                <span class="price-value">$<%= vehicle.dailyRate %></span>
+                <span class="price-unit">per day</span>
+            </div>
+
+            <% if (typeof currentUser !=='undefined' && currentUser) { %>
+                <% if (vehicle.eligible===false) { %>
+                    <div class="vehicle-ineligible-notice" style="margin-bottom: 1rem; padding: 1rem; font-size: 1rem;">
+                        <h4 style="color: #ff6b6b; margin-top: 0;"><i class="fas fa-exclamation-circle"></i> Not
+                            Eligible</h4>
+                        <% if (vehicle.eligibilityReasons && vehicle.eligibilityReasons.length> 0) { %>
+                            <% vehicle.eligibilityReasons.forEach(reason=> { %>
+                                <div><i class="fas fa-ban"></i>
+                                    <%= reason %>
+                                </div>
+                                <% }); %>
+                                    <% } else { %>
+                                        <div>You do not meet the requirements to rent this vehicle.</div>
+                                        <% } %>
+                    </div>
+                    <button class="btn btn-outline btn-lg btn-block" disabled
+                        style="opacity: 0.5; cursor: not-allowed;">
+                        <i class="fas fa-ban"></i> Not Eligible to Reserve
+                    </button>
+                    <% } else { %>
+                        <% if (typeof query !=='undefined' && query.startDate && query.endDate) { %>
+                            <a href="/reservations/new/<%= vehicle.id %>?startDate=<%= query.startDate %>&endDate=<%= query.endDate %>"
+                                class="btn btn-primary btn-lg btn-block">
+                                <i class="fas fa-calendar-plus"></i> Reserve Now
+                            </a>
+                            <% } else { %>
+                                <a href="/vehicles" class="btn btn-primary btn-lg btn-block">
+                                    <i class="fas fa-search"></i> Check Availability
+                                </a>
+                                <% } %>
+                                    <% } %>
+                                        <% } else { %>
+                                            <a href="/auth/login" class="btn btn-primary btn-lg btn-block">
+                                                <i class="fas fa-sign-in-alt"></i> Login to Reserve
+                                            </a>
+                                            <% } %>
+
+                                                <div class="cancellation-info">
+                                                    <h4><i class="fas fa-info-circle"></i> Cancellation Policy</h4>
+                                                    <ul>
+                                                        <li><i class="fas fa-check" style="color: #4ecdc4;"></i>
+                                                            <strong>Free
+                                                                cancellation</strong> if cancelled 12+ hours before
+                                                            start
+                                                        </li>
+                                                        <li><i class="fas fa-exclamation-triangle"
+                                                                style="color: #ffd93d;"></i>
+                                                            <strong>33%
+                                                                penalty</strong> if cancelled less than 12 hours before
+                                                            start
+                                                        </li>
+                                                    </ul>
+                                                </div>
+        </div>
+    </div>
+</div>

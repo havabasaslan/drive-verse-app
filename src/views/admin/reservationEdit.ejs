@@ -1,0 +1,144 @@
+<!-- 
+    Edit Reservation View
+    Allows admins to modify reservation dates.
+    Dynamically recalculates price based on new duration and daily rate.
+    Displays original vs. new price comparison and refund/charge amounts.
+-->
+<div class="container section">
+    <a href="/admin/reservations" class="btn btn-outline btn-sm" style="margin-bottom: 1.5rem;">
+        <i class="fas fa-arrow-left"></i> Back to Reservations
+    </a>
+
+    <div class="form-card">
+        <h1><i class="fas fa-edit"></i> Edit Reservation</h1>
+
+        <div class="reservation-vehicle-summary" style="margin-bottom:2rem;">
+            <h3>
+                <%= reservation.vehicle.brand %>
+                    <%= reservation.vehicle.model %>
+            </h3>
+            <div class="vehicle-meta">
+                <span class="vehicle-category-badge badge-<%= reservation.vehicle.category.toLowerCase() %>">
+                    <%= reservation.vehicle.category %>
+                </span>
+                <span>
+                    <%= reservation.vehicle.year %> • <%= reservation.vehicle.transmission %>
+                </span>
+            </div>
+            <div style="margin-top:0.5rem;">
+                <strong>Customer:</strong>
+                <%= reservation.user.firstName %>
+                    <%= reservation.user.lastName %>
+                        (<%= reservation.user.email %>)
+            </div>
+            <div style="margin-top:0.25rem;">
+                <strong>Current Price:</strong> $<%= reservation.totalPrice.toFixed(2) %>
+                    | <strong>Daily Rate:</strong> $<%= reservation.vehicle.dailyRate %>
+            </div>
+        </div>
+
+        <form action="/admin/reservations/<%= reservation.id %>" method="POST" class="admin-form" id="editForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="startDate"><i class="fas fa-calendar"></i> Start Date & Time</label>
+                    <input type="datetime-local" id="startDate" name="startDate"
+                        value="<%= new Date(reservation.startDate).toISOString().slice(0, 16) %>" required
+                        class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="endDate"><i class="fas fa-calendar"></i> End Date & Time</label>
+                    <input type="datetime-local" id="endDate" name="endDate"
+                        value="<%= new Date(reservation.endDate).toISOString().slice(0, 16) %>" required
+                        class="form-control">
+                </div>
+            </div>
+
+            <div class="price-summary" id="priceSummary" style="display: none;">
+                <div class="price-row"><span>Daily Rate:</span><span>$<%= reservation.vehicle.dailyRate %></span></div>
+                <div class="price-row"><span>Duration:</span><span id="durationDisplay">—</span></div>
+                <div class="price-row"><span>Original Price:</span><span>$<%= reservation.totalPrice.toFixed(2) %>
+                    </span></div>
+                <div class="price-row price-total"><span>New Price:</span><span id="newPrice">$0.00</span></div>
+                <div class="price-row" id="diffRow" style="display:none;"><span>Difference:</span><span
+                        id="priceDiff">$0.00</span></div>
+            </div>
+
+            <div id="durationError" style="display:none;color:#ff6b6b;font-size:0.9rem;margin:0.5rem 0;">
+                <i class="fas fa-exclamation-triangle"></i> Minimum reservation duration is 24 hours.
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                <i class="fas fa-save"></i> Update Reservation
+            </button>
+        </form>
+    </div>
+</div>
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dailyRate = Number('<%= reservation.vehicle.dailyRate %>');
+        const originalPrice = Number('<%= reservation.totalPrice %>');
+        const startDateInput = document.getElementById('startDate');
+        const endDateInput = document.getElementById('endDate');
+        const priceSummary = document.getElementById('priceSummary');
+        const durationDisplay = document.getElementById('durationDisplay');
+        const newPriceEl = document.getElementById('newPrice');
+        const diffRow = document.getElementById('diffRow');
+        const priceDiffEl = document.getElementById('priceDiff');
+        const durationError = document.getElementById('durationError');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function updatePrice() {
+            const start = new Date(startDateInput.value);
+            const end = new Date(endDateInput.value);
+            if (start && end && end > start && !isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                const hours = (end - start) / (1000 * 60 * 60);
+                const days = Math.ceil(hours / 24);
+                const newTotal = Math.round(days * dailyRate * 100) / 100;
+
+                if (hours < 24) {
+                    durationError.style.display = 'block';
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                } else {
+                    durationError.style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                }
+
+                durationDisplay.textContent = days + ' day' + (days > 1 ? 's' : '');
+                newPriceEl.textContent = '$' + newTotal.toFixed(2);
+
+                const diff = newTotal - originalPrice;
+                if (Math.abs(diff) > 0.01) {
+                    diffRow.style.display = 'flex';
+                    const sign = diff > 0 ? '+' : '';
+                    const color = diff > 0 ? '#ff6b6b' : '#4ecdc4';
+                    priceDiffEl.textContent = `${sign}$${diff.toFixed(2)}`;
+                    priceDiffEl.style.color = color;
+                } else {
+                    diffRow.style.display = 'none';
+                }
+
+                priceSummary.style.display = 'block';
+            } else {
+                priceSummary.style.display = 'none';
+                durationError.style.display = 'none';
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            }
+        }
+
+        if (startDateInput && endDateInput) {
+            startDateInput.addEventListener('change', updatePrice);
+            endDateInput.addEventListener('change', updatePrice);
+
+            // Calculate initial stat if values present
+            if (startDateInput.value && endDateInput.value) {
+                updatePrice();
+            }
+        }
+    });
+</script>

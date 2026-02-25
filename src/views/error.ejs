@@ -1,0 +1,22 @@
+<!-- 
+    Error Page View
+    Generic error template for displaying HTTP errors (404, 500, etc.).
+    Shows the error code and a user-friendly message.
+    Provides a link back to the homepage.
+-->
+<div class="container section">
+    <div class="error-page">
+        <div class="error-code">
+            <%= statusCode %>
+        </div>
+        <h1>
+            <%= title %>
+        </h1>
+        <p>
+            <%= message %>
+        </p>
+        <a href="/" class="btn btn-primary">
+            <i class="fas fa-home"></i> Go Home
+        </a>
+    </div>
+</div>

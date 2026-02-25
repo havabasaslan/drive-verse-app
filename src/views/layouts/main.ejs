@@ -1,0 +1,47 @@
+<!-- 
+    Main Layout
+    Defines the global HTML structure, including head metadata, styles, scripts, and font imports.
+    Integrates the navbar and footer partials.
+    Render the dynamic content body and handles flash messages.
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DriveVerse - Premium Car Rental Platform">
+  <title>DriveVerse | <%= title %>
+  </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <%- include('../partials/navbar') %>
+
+    <% if (typeof flashMessage !=='undefined' && flashMessage) { %>
+      <div class="flash-message flash-<%= flashMessage.type %>" id="flashMessage">
+        <div class="container">
+          <span>
+            <%= flashMessage.text %>
+          </span>
+          <button onclick="this.parentElement.parentElement.remove()" class="flash-close">&times;</button>
+        </div>
+      </div>
+      <% } %>
+
+        <main class="main-content">
+          <%- body %>
+        </main>
+
+        <%- include('../partials/footer') %>
+
+          <script src="/js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,50 @@
+<!-- 
+    Navbar Partial
+    Displays the navigation bar with branding and links.
+    Handles responsive mobile menu toggling.
+    Dynamically shows user-specific content (wallet, profile, logout) or auth buttons (login/register) based on login status.
+-->
+<nav class="navbar">
+    <div class="container navbar-content">
+        <a href="/" class="navbar-brand">
+            <i class="fas fa-car-side"></i>
+            <span>DriveVerse</span>
+        </a>
+
+        <button class="navbar-toggle" id="navToggle" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="navbar-menu" id="navMenu">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/vehicles" class="nav-link">Vehicles</a>
+
+            <% if (typeof currentUser !=='undefined' && currentUser) { %>
+                <% if (currentUser.role==='ADMIN' ) { %>
+                    <a href="/admin/dashboard" class="nav-link nav-admin">
+                        <i class="fas fa-shield-halved"></i> Admin
+                    </a>
+                    <% } %>
+                        <a href="/reservations" class="nav-link">My Reservations</a>
+                        <div class="nav-user-section">
+                            <div class="nav-user-info">
+                                <span class="nav-balance">
+                                    <i class="fas fa-wallet"></i>
+                                    $<%= currentUser.virtualBalance ? currentUser.virtualBalance.toFixed(2) : '0.00' %>
+                                </span>
+                                <a href="/auth/profile" class="nav-link nav-username">
+                                    <i class="fas fa-user-circle"></i>
+                                    <%= currentUser.firstName %>
+                                </a>
+                            </div>
+                            <a href="/auth/logout" class="btn btn-outline btn-sm">Logout</a>
+                        </div>
+                        <% } else { %>
+                            <div class="nav-auth-buttons">
+                                <a href="/auth/login" class="btn btn-outline btn-sm">Login</a>
+                                <a href="/auth/register" class="btn btn-primary btn-sm">Register</a>
+                            </div>
+                            <% } %>
+        </div>
+    </div>
+</nav>

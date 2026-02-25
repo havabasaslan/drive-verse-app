@@ -1,0 +1,138 @@
+<!-- 
+    Home Page View
+    Landing page with a hero section, key platform statistics, and featured vehicles.
+    Highlights core value propositions (Safety, No Double Booking, etc.).
+-->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-content">
+        <h1 class="hero-title">
+            Drive <span class="gradient-text">Your Way</span>
+        </h1>
+        <p class="hero-subtitle">Premium car rental with smart reservations, real-time availability, and dynamic
+            pricing. Find the perfect vehicle for your journey.</p>
+        <div class="hero-actions">
+            <a href="/vehicles" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Browse Vehicles
+            </a>
+            <% if (typeof currentUser==='undefined' || !currentUser) { %>
+                <a href="/auth/register" class="btn btn-outline btn-lg">
+                    <i class="fas fa-user-plus"></i> Get Started
+                </a>
+                <% } %>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <span class="stat-number">
+                    <%= stats.vehicles %>+
+                </span>
+                <span class="stat-label">Vehicles</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">
+                    <%= stats.customers %>+
+                </span>
+                <span class="stat-label">Happy Customers</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">
+                    <%= stats.reservations %>+
+                </span>
+                <span class="stat-label">Active Rentals</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Our <span class="gradient-text">Fleet</span></h2>
+        <p class="section-subtitle">Choose from our premium selection of vehicles</p>
+
+        <div class="vehicle-grid">
+            <% vehicles.forEach(vehicle=> { %>
+                <div class="vehicle-card">
+                    <div class="vehicle-card-image">
+                        <% if (vehicle.imageUrl) { %>
+                            <img src="<%= vehicle.imageUrl %>" alt="<%= vehicle.brand %> <%= vehicle.model %>"
+                                style="width:100%;height:100%;object-fit:cover;">
+                            <% } else { %>
+                                <div class="vehicle-placeholder-img">
+                                    <i class="fas fa-car"></i>
+                                </div>
+                                <% } %>
+                                    <span class="vehicle-category-badge badge-<%= vehicle.category.toLowerCase() %>">
+                                        <%= vehicle.category %>
+                                    </span>
+                    </div>
+                    <div class="vehicle-card-body">
+                        <h3 class="vehicle-card-title">
+                            <%= vehicle.brand %>
+                                <%= vehicle.model %>
+                        </h3>
+                        <div class="vehicle-card-details">
+                            <span><i class="fas fa-calendar"></i>
+                                <%= vehicle.year %>
+                            </span>
+                            <span><i class="fas fa-cog"></i>
+                                <%= vehicle.transmission %>
+                            </span>
+                        </div>
+                        <div class="vehicle-card-footer">
+                            <span class="vehicle-price">$<%= vehicle.dailyRate %><small>/day</small></span>
+                            <a href="/vehicles/<%= vehicle.id %>" class="btn btn-primary btn-sm">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                <% }); %>
+        </div>
+
+        <!-- Pagination -->
+        <% if (pagination.totalPages> 1) { %>
+            <div class="pagination" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+                <% if (pagination.hasPrev) { %>
+                    <a href="/?page=<%= pagination.prevPage %>" class="btn btn-primary btn-sm"><i
+                            class="fas fa-chevron-left"></i> Previous</a>
+                    <% } %>
+
+                        <span class="btn btn-sm"
+                            style="cursor: default; background: #f8f9fa; border: 1px solid #dee2e6; color: #2d3436;">
+                            Page <%= pagination.page %> of <%= pagination.totalPages %>
+                        </span>
+
+                        <% if (pagination.hasNext) { %>
+                            <a href="/?page=<%= pagination.nextPage %>" class="btn btn-primary btn-sm">Next <i
+                                    class="fas fa-chevron-right"></i></a>
+                            <% } %>
+            </div>
+            <% } %>
+    </div>
+</section>
+
+<section class="section section-dark">
+    <div class="container">
+        <h2 class="section-title">Why <span class="gradient-text">DriveVerse</span>?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+                <h3>Safety First</h3>
+                <p>Smart age and license verification ensures the right vehicle for every driver.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
+                <h3>No Double Booking</h3>
+                <p>Real-time availability prevents scheduling conflicts automatically.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-coins"></i></div>
+                <h3>Fair Cancellation</h3>
+                <p>Dynamic refund policy based on timing. Full refund if cancelled 12+ hours ahead.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <h3>Instant Booking</h3>
+                <p>Seamless reservation process with real-time payment simulation.</p>
+            </div>
+        </div>
+    </div>
+</section>

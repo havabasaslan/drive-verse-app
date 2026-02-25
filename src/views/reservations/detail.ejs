@@ -1,0 +1,129 @@
+<!-- 
+    Reservation Detail View
+    Shows comprehensive details of a specific reservation (status, vehicle, dates, price, payment).
+    Displays cancellation logs if applicable.
+    Provides cancellation functionality with dynamic refund/penalty calculation for active reservations.
+-->
+<div class="container section">
+    <a href="/reservations" class="btn btn-outline btn-sm" style="margin-bottom: 1.5rem;"><i
+            class="fas fa-arrow-left"></i> Back to Reservations</a>
+
+    <div class="reservation-detail">
+        <div class="reservation-detail-header">
+            <h1>Reservation Details</h1>
+            <span class="status-badge status-<%= reservation.status.toLowerCase() %> badge-lg">
+                <% if (reservation.status==='CONFIRMED' ) { %><i class="fas fa-check-circle"></i>
+                    <% } else if (reservation.status==='CANCELLED' ) { %><i class="fas fa-times-circle"></i>
+                        <% } else if (reservation.status==='COMPLETED' ) { %><i class="fas fa-flag-checkered"></i>
+                            <% } else { %><i class="fas fa-clock"></i>
+                                <% } %>
+                                    <%= reservation.status %>
+            </span>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-card">
+                <h3><i class="fas fa-car"></i> Vehicle</h3>
+                <p class="detail-value">
+                    <%= reservation.vehicle.brand %>
+                        <%= reservation.vehicle.model %> (<%= reservation.vehicle.year %>)
+                </p>
+                <p><span class="vehicle-category-badge badge-<%= reservation.vehicle.category.toLowerCase() %>">
+                        <%= reservation.vehicle.category %>
+                    </span></p>
+                <p>
+                    <%= reservation.vehicle.transmission %> • <%= reservation.vehicle.plateNumber %>
+                </p>
+            </div>
+
+            <div class="detail-card">
+                <h3><i class="fas fa-calendar"></i> Dates</h3>
+                <p><strong>Start:</strong>
+                    <%= new Date(reservation.startDate).toLocaleDateString('en-US', { weekday: 'long' , year: 'numeric'
+                        , month: 'long' , day: 'numeric' }) %>
+                </p>
+                <p><strong>End:</strong>
+                    <%= new Date(reservation.endDate).toLocaleDateString('en-US', { weekday: 'long' , year: 'numeric' ,
+                        month: 'long' , day: 'numeric' }) %>
+                </p>
+            </div>
+
+            <div class="detail-card">
+                <h3><i class="fas fa-credit-card"></i> Payment</h3>
+                <p class="detail-value">$<%= reservation.totalPrice.toFixed(2) %>
+                </p>
+                <% if (reservation.payment) { %>
+                    <p>Card: **** <%= reservation.payment.cardLastFour %>
+                    </p>
+                    <p>Status: <%= reservation.payment.status %>
+                    </p>
+                    <% if (reservation.payment.refundAmount> 0) { %>
+                        <p style="color: #4ecdc4;">Refunded: $<%= reservation.payment.refundAmount.toFixed(2) %>
+                        </p>
+                        <% } %>
+                            <% } %>
+            </div>
+        </div>
+
+        <% if (reservation.cancellationLog) { %>
+            <div class="cancellation-detail">
+                <h3><i class="fas fa-ban"></i> Cancellation Details</h3>
+                <div class="cancellation-info-grid">
+                    <div><strong>Penalty:</strong> $<%= reservation.cancellationLog.penaltyAmount.toFixed(2) %>
+                    </div>
+                    <div><strong>Refund:</strong> $<%= reservation.cancellationLog.refundAmount.toFixed(2) %>
+                    </div>
+                    <div><strong>Date:</strong>
+                        <%= new Date(reservation.cancellationLog.cancelledAt).toLocaleString('en-US') %>
+                    </div>
+                    <% if (reservation.cancellationLog.reason) { %>
+                        <div><strong>Reason:</strong>
+                            <%= reservation.cancellationLog.reason %>
+                        </div>
+                        <% } %>
+                </div>
+            </div>
+            <% } %>
+
+                <% if (reservation.status==='CONFIRMED' && refundPreview) { %>
+                    <div class="cancel-section">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Cancel Reservation</h3>
+                        <div class="refund-preview">
+                            <% if (refundPreview.fullRefund) { %>
+                                <div class="refund-badge refund-full">
+                                    <i class="fas fa-check-circle"></i> Full Refund Available
+                                </div>
+                                <% } else { %>
+                                    <div class="refund-badge refund-partial">
+                                        <i class="fas fa-exclamation-triangle"></i> Partial Refund (33% penalty)
+                                    </div>
+                                    <% } %>
+                                        <p>
+                                            <%= refundPreview.message %>
+                                        </p>
+                                        <div class="refund-breakdown">
+                                            <div><span>Original Amount:</span> <span>$<%=
+                                                        reservation.totalPrice.toFixed(2) %></span></div>
+                                            <div><span>Penalty:</span> <span style="color: #ff6b6b;">- $<%=
+                                                        refundPreview.penaltyAmount.toFixed(2) %></span></div>
+                                            <div class="refund-total"><span>Refund Amount:</span> <span
+                                                    style="color: #4ecdc4;">$<%= refundPreview.refundAmount.toFixed(2)
+                                                        %></span></div>
+                                        </div>
+                        </div>
+
+                        <form action="/reservations/<%= reservation.id %>/cancel" method="POST" class="cancel-form"
+                            onsubmit="return confirm('Are you sure you want to cancel this reservation? This action cannot be undone.')">
+                            <div class="form-group">
+                                <label for="reason">Reason for cancellation (optional)</label>
+                                <textarea id="reason" name="reason" class="form-control" rows="3"
+                                    placeholder="Why are you cancelling?"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-ban"></i> Confirm Cancellation
+                            </button>
+                        </form>
+                    </div>
+                    <% } %>
+    </div>
+</div>

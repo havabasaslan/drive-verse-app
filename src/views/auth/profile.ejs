@@ -1,0 +1,117 @@
+<!-- 
+    User Profile View
+    Displays user information (avatar, name, email, role).
+    Shows virtual balance, license status, and profile completion status.
+    Provides forms for updating profile details and managing wallet balance.
+-->
+<div class="container section">
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h1>
+                <%= user.firstName %>
+                    <%= user.lastName %>
+            </h1>
+            <p class="profile-email">
+                <%= user.email %>
+            </p>
+            <% if (user.role==='ADMIN' ) { %>
+                <span class="badge badge-admin"><i class="fas fa-shield-halved"></i> Admin</span>
+                <% } %>
+        </div>
+
+        <div class="profile-cards">
+            <div class="profile-info-card">
+                <h3><i class="fas fa-wallet"></i> Virtual Balance</h3>
+                <p class="balance-amount">$<%= user.virtualBalance.toFixed(2) %>
+                </p>
+            </div>
+            <div class="profile-info-card">
+                <h3><i class="fas fa-id-card"></i> License</h3>
+                <p class="license-info">
+                    <%= user.licenseCategory || 'Not set' %>
+                </p>
+            </div>
+            <div class="profile-info-card">
+                <h3><i class="fas fa-check-circle"></i> Status</h3>
+                <p class="status-badge <%= user.profileComplete ? 'status-complete' : 'status-incomplete' %>">
+                    <%= user.profileComplete ? 'Complete' : 'Incomplete' %>
+                </p>
+            </div>
+        </div>
+
+        <div class="profile-form-card">
+            <h2><i class="fas fa-edit"></i> Update Profile</h2>
+            <% if (!user.profileComplete) { %>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Please complete your profile to make reservations. Birth date and license category are required.
+                </div>
+                <% } %>
+                    <form action="/auth/profile" method="POST" class="profile-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName"><i class="fas fa-user"></i> First Name</label>
+                                <input type="text" id="firstName" name="firstName" value="<%= user.firstName %>"
+                                    required class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName"><i class="fas fa-user"></i> Last Name</label>
+                                <input type="text" id="lastName" name="lastName" value="<%= user.lastName %>" required
+                                    class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="birthDate"><i class="fas fa-calendar"></i> Birth Date</label>
+                                <input type="date" id="birthDate" name="birthDate"
+                                    value="<%= user.birthDate ? new Date(user.birthDate).toISOString().split('T')[0] : '' %>"
+                                    required class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="licenseCategory"><i class="fas fa-id-card"></i> License Category</label>
+                                <select id="licenseCategory" name="licenseCategory" required class="form-control">
+                                    <option value="">Select license</option>
+                                    <option value="B" <%=user.licenseCategory==='B' ? 'selected' : '' %>>B - Standard
+                                        Car</option>
+                                    <option value="BE" <%=user.licenseCategory==='BE' ? 'selected' : '' %>>BE - Car +
+                                        Trailer</option>
+
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+        </div>
+
+        <div class="profile-form-card" style="margin-top: 2rem;">
+            <h2><i class="fas fa-wallet"></i> Manage Wallet</h2>
+            <div class="current-balance" style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                <span style="font-size: 1.1rem; color: #636e72;">Current Balance:</span>
+                <span style="font-size: 2rem; font-weight: bold; color: var(--primary);">$<%=
+                        user.virtualBalance.toFixed(2) %></span>
+            </div>
+            <form action="/auth/profile/balance" method="POST" class="balance-form">
+                <div class="form-group">
+                    <label for="amount">Amount ($)</label>
+                    <input type="number" id="amount" name="amount" min="1" step="0.01" required class="form-control"
+                        placeholder="Ex: 500.00">
+                </div>
+                <div class="form-actions" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" name="action" value="add" class="btn btn-primary"
+                        style="flex: 1; background-color: #00b894; border-color: #00b894;">
+                        <i class="fas fa-plus-circle"></i> Add Funds
+                    </button>
+                    <button type="submit" name="action" value="remove" class="btn btn-outline"
+                        style="flex: 1; color: #d63031; border-color: #d63031;">
+                        <i class="fas fa-minus-circle"></i> Withdraw
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,132 @@
+<!-- 
+    System Logs View
+    Displays system-wide events and activities (errors, warnings, info).
+    Includes filtering functionality by log level and action type.
+    Supports pagination for navigating through log history.
+-->
+<div class="container section">
+    <div class="page-header">
+        <h1><i class="fas fa-file-alt"></i> System <span class="gradient-text">Logs</span></h1>
+        <p>Monitor system events and activities</p>
+    </div>
+
+    <div class="filters-card">
+        <form action="/admin/logs" method="GET" class="filters-form">
+            <div class="form-group">
+                <label>Level</label>
+                <select name="level" class="form-control">
+                    <option value="">All Levels</option>
+                    <option value="info" <%=filters.level==='info' ? 'selected' : '' %>>Info</option>
+                    <option value="warn" <%=filters.level==='warn' ? 'selected' : '' %>>Warning</option>
+                    <option value="error" <%=filters.level==='error' ? 'selected' : '' %>>Error</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Action</label>
+                <input type="text" name="action" value="<%= filters.action || '' %>" class="form-control"
+                    placeholder="e.g. RESERVATION">
+            </div>
+            <div class="form-group filter-actions">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filter</button>
+                <a href="/admin/logs" class="btn btn-outline">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <% if (logs.length===0) { %>
+        <div class="empty-state">
+            <i class="fas fa-file-circle-xmark"></i>
+            <h3>No logs found</h3>
+        </div>
+        <% } else { %>
+            <div class="admin-table-wrapper">
+                <table class="admin-table" id="logTable">
+                    <thead>
+                        <tr>
+                            <th>Level</th>
+                            <th>Action</th>
+                            <th>Message</th>
+                            <th>User</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% logs.forEach(log=> { %>
+                            <tr>
+                                <td><span class="log-level log-<%= log.level %>">
+                                        <%= log.level.toUpperCase() %>
+                                    </span></td>
+                                <td><code><%= log.action %></code></td>
+                                <td>
+                                    <%= log.message %>
+                                </td>
+                                <td>
+                                    <%= log.user ? log.user.email : '-' %>
+                                </td>
+                                <td>
+                                    <%= new Date(log.createdAt).toLocaleString('en-US',
+                                        {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+                                        %>
+                                </td>
+                            </tr>
+                            <% }); %>
+                    </tbody>
+                </table>
+            </div>
+            <div id="paginationControls" class="pagination-container"></div>
+            <% } %>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const table = document.getElementById('logTable');
+        const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+        const controls = document.getElementById('paginationControls');
+        const rowsPerPage = 10;
+        let currentPage = 1;
+        const pageCount = Math.ceil(rows.length / rowsPerPage);
+
+        function displayPage(page) {
+            currentPage = page;
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].style.display = (i >= start && i < end) ? '' : 'none';
+            }
+            renderControls();
+        }
+
+        function renderControls() {
+            controls.innerHTML = '';
+            for (let i = 1; i <= pageCount; i++) {
+                const btn = document.createElement('button');
+                btn.innerText = i;
+                btn.className = (i === currentPage) ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+                btn.style.margin = '0 5px';
+                btn.onclick = () => displayPage(i);
+                controls.appendChild(btn);
+            }
+        }
+
+        if (rows.length > rowsPerPage) {
+            displayPage(1);
+        }
+    });
+</script>
+
+<style>
+    .pagination-container {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        padding-bottom: 20px;
+    }
+
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+</style>

@@ -1,0 +1,161 @@
+<!-- 
+    Admin Dashboard View 
+    Displays key system metrics (users, vehicles, reservations, revenue).
+    Shows lists of recent reservations and system logs for quick overview.
+    Provides quick action buttons for common admin tasks.
+-->
+<div class="container section">
+    <div class="page-header">
+        <h1><i class="fas fa-tachometer-alt"></i> Admin <span class="gradient-text">Dashboard</span></h1>
+        <p>System overview and management</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-number">
+                    <%= stats.totalUsers %>
+                </span>
+                <span class="stat-card-label">Customers</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #4ecdc4, #44a08d);"><i
+                    class="fas fa-car"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-number">
+                    <%= stats.totalVehicles %>
+                </span>
+                <span class="stat-card-label">Active Vehicles</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #ffd93d, #ff6b6b);"><i
+                    class="fas fa-calendar-check"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-number">
+                    <%= stats.activeReservations %>
+                </span>
+                <span class="stat-card-label">Active Reservations</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #4ecdc4, #2ecc71);"><i
+                    class="fas fa-car-side"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-number">$<%= stats.rentalRevenue.toFixed(0) %></span>
+                <span class="stat-card-label">Rental Revenue</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #ffd93d, #f39c12);"><i
+                    class="fas fa-percent"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-number">$<%= stats.penaltyRevenue.toFixed(0) %></span>
+                <span class="stat-card-label">Penalty Revenue</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #a29bfe, #6c5ce7);"><i
+                    class="fas fa-dollar-sign"></i></div>
+            <div class="stat-card-info">
+                <span class="stat-card-number">$<%= stats.totalRevenue.toFixed(0) %></span>
+                <span class="stat-card-label">Total Revenue</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-grid">
+        <div class="admin-card">
+            <h3><i class="fas fa-clock"></i> Recent Reservations</h3>
+            <% if (recentReservations.length===0) { %>
+                <p class="text-muted">No reservations yet.</p>
+                <% } else { %>
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Dates</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% recentReservations.forEach(r=> { %>
+                                    <tr>
+                                        <td>
+                                            <%= r.user.firstName %>
+                                                <%= r.user.lastName %>
+                                        </td>
+                                        <td>
+                                            <%= r.vehicle.brand %>
+                                                <%= r.vehicle.model %>
+                                        </td>
+                                        <td>
+                                            <%= new Date(r.startDate).toLocaleDateString('en-US',
+                                                {month:'short',day:'numeric'}) %> - <%= new
+                                                    Date(r.endDate).toLocaleDateString('en-US',
+                                                    {month:'short',day:'numeric'}) %>
+                                        </td>
+                                        <td><span class="status-badge status-<%= r.status.toLowerCase() %> badge-sm">
+                                                <%= r.status %>
+                                            </span></td>
+                                        <td>$<%= r.totalPrice.toFixed(2) %>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } %>
+                        <a href="/admin/reservations" class="btn btn-outline btn-sm" style="margin-top: 1rem;">View
+                            All</a>
+        </div>
+
+        <div class="admin-card">
+            <h3><i class="fas fa-file-alt"></i> Recent Logs</h3>
+            <div class="log-list">
+                <% recentLogs.forEach(log=> { %>
+                    <div class="log-item">
+                        <span class="log-level log-<%= log.level %>">
+                            <%= log.level.toUpperCase() %>
+                        </span>
+                        <span class="log-message">
+                            <%= log.message %>
+                        </span>
+                        <span class="log-time">
+                            <%= new Date(log.createdAt).toLocaleString('en-US',
+                                {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) %>
+                        </span>
+                    </div>
+                    <% }); %>
+            </div>
+            <a href="/admin/logs" class="btn btn-outline btn-sm" style="margin-top: 1rem;">View All</a>
+        </div>
+    </div>
+
+    <div class="admin-quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="quick-actions-grid">
+            <a href="/admin/vehicles/new" class="quick-action-card">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Vehicle</span>
+            </a>
+            <a href="/admin/vehicles" class="quick-action-card">
+                <i class="fas fa-car"></i>
+                <span>Manage Vehicles</span>
+            </a>
+            <a href="/admin/reservations" class="quick-action-card">
+                <i class="fas fa-calendar"></i>
+                <span>All Reservations</span>
+            </a>
+            <a href="/admin/logs" class="quick-action-card">
+                <i class="fas fa-file-alt"></i>
+                <span>System Logs</span>
+            </a>
+        </div>
+    </div>
+</div>

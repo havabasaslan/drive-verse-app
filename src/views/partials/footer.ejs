@@ -1,0 +1,34 @@
+<!-- 
+    Footer Partial
+    Displays the website footer with branding, quick links, vehicle categories, and copyright info.
+-->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <i class="fas fa-car-side"></i>
+                    <span>DriveVerse</span>
+                </div>
+                <p>Drive Your Way. Premium car rental platform with smart reservations.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <a href="/vehicles">Browse Vehicles</a>
+                <a href="/auth/register">Create Account</a>
+                <a href="/auth/login">Sign In</a>
+            </div>
+            <div class="footer-links">
+                <h4>Categories</h4>
+                <a href="/vehicles?category=ECONOMY">Economy</a>
+                <a href="/vehicles?category=COMFORT">Comfort</a>
+                <a href="/vehicles?category=SUV">SUV</a>
+                <a href="/vehicles?category=LUXURY">Luxury</a>
+                <a href="/vehicles?category=SPORT">Sport</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; <%= new Date().getFullYear() %> DriveVerse. All rights reserved.</p>
+        </div>
+    </div>
+</footer>

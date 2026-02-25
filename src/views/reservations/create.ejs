@@ -1,0 +1,196 @@
+<!-- 
+    Create Reservation View
+    Displays selected vehicle details and specific reservation constraints (minimum hours).
+    Provides a form to review dates, calculating total price dynamically.
+    Collects payment information (credit card) to finalize the booking.
+-->
+<div class="container section">
+    <a href="/vehicles/<%= vehicle.id %>" class="btn btn-outline btn-sm" style="margin-bottom: 1.5rem;"><i
+            class="fas fa-arrow-left"></i> Back to Vehicle</a>
+
+    <div class="reservation-create">
+        <div class="reservation-vehicle-summary">
+            <% if (vehicle.imageUrl) { %>
+                <img src="<%= vehicle.imageUrl %>" alt="<%= vehicle.brand %> <%= vehicle.model %>"
+                    style="width:100%;height:200px;object-fit:cover;border-radius:var(--radius);">
+                <% } else { %>
+                    <div class="vehicle-placeholder-img" style="height: 200px;">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <% } %>
+                        <h2>
+                            <%= vehicle.brand %>
+                                <%= vehicle.model %>
+                        </h2>
+                        <div class="vehicle-meta">
+                            <span class="vehicle-category-badge badge-<%= vehicle.category.toLowerCase() %>">
+                                <%= vehicle.category %>
+                            </span>
+                            <span>
+                                <%= vehicle.year %> • <%= vehicle.transmission %>
+                            </span>
+                        </div>
+                        <div class="detail-price" style="margin-top: 1rem;">
+                            <span class="price-value">$<%= vehicle.dailyRate %></span>
+                            <span class="price-unit">per day</span>
+                        </div>
+                        <div style="margin-top:0.75rem;font-size:0.85rem;opacity:0.7;">
+                            <i class="fas fa-id-card"></i> License: <strong>
+                                <%= vehicle.requiredLicense %>
+                            </strong> |
+                            <i class="fas fa-user-clock"></i> Age: <strong>
+                                <%= vehicle.minAge %>+
+                            </strong>
+                        </div>
+        </div>
+
+        <div class="reservation-form-card">
+            <h2><i class="fas fa-calendar-plus"></i> Make a Reservation</h2>
+
+            <div class="eligibility-notice" style="margin-bottom: 1rem;">
+                <i class="fas fa-clock"></i> Minimum reservation duration: <strong>
+                    <%= minHours %> hours
+                </strong>
+            </div>
+
+            <form action="/reservations" method="POST" class="reservation-form" id="reservationForm">
+                <input type="hidden" name="vehicleId" value="<%= vehicle.id %>">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startDate"><i class="fas fa-calendar"></i> Start Date & Time</label>
+                        <input type="datetime-local" id="startDate" name="startDate" value="<%= startDate %>" required
+                            class="form-control" readonly
+                            style="background-color: #2d3436; color: #dfe6e9; cursor: not-allowed; opacity: 1;">
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate"><i class="fas fa-calendar"></i> End Date & Time</label>
+                        <input type="datetime-local" id="endDate" name="endDate" value="<%= endDate %>" required
+                            class="form-control" readonly
+                            style="background-color: #2d3436; color: #dfe6e9; cursor: not-allowed; opacity: 1;">
+                    </div>
+                </div>
+                <div style="text-align: right; margin-top: -1rem; margin-bottom: 2rem;">
+                    <a href="/vehicles?startDate=<%= startDate %>&endDate=<%= endDate %>"
+                        class="btn btn-outline btn-sm">
+                        <i class="fas fa-edit"></i> Change Dates
+                    </a>
+                </div>
+
+                <div class="price-summary" id="priceSummary" style="display: none;">
+                    <div class="price-row"><span>Daily Rate:</span><span>$<%= vehicle.dailyRate %></span></div>
+                    <div class="price-row"><span>Duration:</span><span id="durationDisplay">0 hours</span></div>
+                    <div class="price-row price-total"><span>Total:</span><span id="totalPrice">$0.00</span></div>
+                </div>
+
+                <div id="durationError" style="display:none;color:#ff6b6b;font-size:0.9rem;margin:0.5rem 0;">
+                    <i class="fas fa-exclamation-triangle"></i> Minimum reservation duration is <%= minHours %> hours.
+                </div>
+
+                <h3 style="margin-top: 2rem;"><i class="fas fa-credit-card"></i> Payment Details</h3>
+
+                <div class="form-group">
+                    <label for="cardNumber">Card Number</label>
+                    <input type="text" id="cardNumber" name="cardNumber" required class="form-control"
+                        placeholder="4539 1488 0343 6467" maxlength="19">
+                    <small class="form-hint">Test card: 4539 1488 0343 6467</small>
+                </div>
+                <div class="form-group">
+                    <label for="cardHolder">Card Holder</label>
+                    <input type="text" id="cardHolder" name="cardHolder" required class="form-control"
+                        placeholder="John Doe">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expiryMonth">Exp. Month</label>
+                        <select id="expiryMonth" name="expiryMonth" required class="form-control">
+                            <% for (let m=1; m <=12; m++) { %>
+                                <option value="<%= m %>">
+                                    <%= String(m).padStart(2, '0' ) %>
+                                </option>
+                                <% } %>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expiryYear">Exp. Year</label>
+                        <select id="expiryYear" name="expiryYear" required class="form-control">
+                            <% for (let y=new Date().getFullYear(); y <=new Date().getFullYear() + 10; y++) { %>
+                                <option value="<%= y %>">
+                                    <%= y %>
+                                </option>
+                                <% } %>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cvv">CVV</label>
+                        <input type="text" id="cvv" name="cvv" required class="form-control" placeholder="123"
+                            maxlength="4" pattern="\d{3,4}">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBtn">
+                    <i class="fas fa-check-circle"></i> Confirm & Pay
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dailyRate = Number('<%= vehicle.dailyRate %>');
+        const minHours = Number('<%= minHours %>');
+        const startDateInput = document.getElementById('startDate');
+        const endDateInput = document.getElementById('endDate');
+        const priceSummary = document.getElementById('priceSummary');
+        const durationDisplay = document.getElementById('durationDisplay');
+        const totalPrice = document.getElementById('totalPrice');
+        const durationError = document.getElementById('durationError');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function updatePrice() {
+            const start = new Date(startDateInput.value);
+            const end = new Date(endDateInput.value);
+            if (start && end && end > start && !isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                const hours = (end - start) / (1000 * 60 * 60);
+                const days = Math.ceil(hours / 24);
+                const total = days * dailyRate;
+
+                if (hours < minHours) {
+                    durationError.style.display = 'block';
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                } else {
+                    durationError.style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                }
+
+                durationDisplay.textContent = days + ' day' + (days > 1 ? 's' : '');
+                totalPrice.textContent = '$' + total.toFixed(2);
+                priceSummary.style.display = 'block';
+            } else {
+                priceSummary.style.display = 'none';
+                durationError.style.display = 'none';
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            }
+        }
+
+        // Event listeners removed - dates are fixed from search
+        // startDateInput.addEventListener('change', updatePrice);
+        // endDateInput.addEventListener('change', updatePrice);
+
+        // Calculate price immediately on load
+        updatePrice();
+
+        // Card number formatting
+        if (document.getElementById('cardNumber')) {
+            document.getElementById('cardNumber').addEventListener('input', function (e) {
+                let value = e.target.value.replace(/\D/g, '').substring(0, 16);
+                value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+                e.target.value = value;
+            });
+        }
+    });
+</script>

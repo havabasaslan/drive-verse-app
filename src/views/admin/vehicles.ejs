@@ -1,0 +1,117 @@
+<!-- 
+    Vehicle Management View
+    Lists all vehicles in the fleet with their status and key details.
+    Allows admins to edit vehicle details or toggle active status.
+    Supports pagination and displays reservation counts for each vehicle.
+-->
+<div class="container section">
+    <div class="page-header">
+        <div>
+            <h1><i class="fas fa-car"></i> Manage <span class="gradient-text">Vehicles</span></h1>
+            <p>
+                <%= vehicles.length %> vehicles in fleet
+            </p>
+        </div>
+        <a href="/admin/vehicles/new" class="btn btn-primary"><i class="fas fa-plus"></i> Add Vehicle</a>
+    </div>
+
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Category</th>
+                    <th>Rate</th>
+                    <th>Plate</th>
+                    <th>License</th>
+                    <th>Age</th>
+                    <th>Reservations</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% vehicles.forEach(vehicle=> { %>
+                    <tr class="<%= !vehicle.isActive ? 'row-inactive' : '' %>">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <% if (vehicle.imageUrl) { %>
+                                    <img src="<%= vehicle.imageUrl %>" alt=""
+                                        style="width:40px;height:30px;object-fit:cover;border-radius:4px;">
+                                    <% } %>
+                                        <div>
+                                            <strong>
+                                                <%= vehicle.brand %>
+                                                    <%= vehicle.model %>
+                                            </strong>
+                                            <br><small style="color:var(--text-muted);">
+                                                <%= vehicle.year %>
+                                            </small>
+                                        </div>
+                            </div>
+                        </td>
+                        <td><span class="vehicle-category-badge badge-<%= vehicle.category.toLowerCase() %> badge-sm">
+                                <%= vehicle.category %>
+                            </span></td>
+                        <td>$<%= vehicle.dailyRate %>
+                        </td>
+                        <td>
+                            <%= vehicle.plateNumber %>
+                        </td>
+                        <td>
+                            <%= vehicle.requiredLicense %>
+                        </td>
+                        <td>
+                            <%= vehicle.minAge %>+
+                        </td>
+                        <td>
+                            <%= vehicle._count.reservations %>
+                        </td>
+                        <td>
+                            <% if (vehicle.isActive) { %>
+                                <span class="status-badge status-confirmed badge-sm">Active</span>
+                                <% } else { %>
+                                    <span class="status-badge status-cancelled badge-sm">Inactive</span>
+                                    <% } %>
+                        </td>
+                        <td class="table-actions">
+                            <a href="/admin/vehicles/<%= vehicle.id %>/edit" class="btn btn-outline btn-xs"
+                                title="Edit"><i class="fas fa-edit"></i></a>
+                            <form action="/admin/vehicles/<%= vehicle.id %>/toggle-status" method="POST"
+                                style="display:inline;">
+                                <% if (vehicle.isActive) { %>
+                                    <button type="submit" class="btn btn-warning btn-xs" title="Deactivate"
+                                        onclick="return confirm('Deactivate this vehicle?')"><i
+                                            class="fas fa-toggle-off"></i></button>
+                                    <% } else { %>
+                                        <button type="submit" class="btn btn-success btn-xs" title="Activate"><i
+                                                class="fas fa-toggle-on"></i></button>
+                                        <% } %>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <% if (typeof pagination !=='undefined' && pagination.totalPages> 1) { %>
+        <div class="pagination" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem;">
+            <% if (pagination.hasPrev) { %>
+                <a href="/admin/vehicles?page=<%= pagination.prevPage %>" class="btn btn-primary btn-sm"><i
+                        class="fas fa-chevron-left"></i> Previous</a>
+                <% } %>
+
+                    <span class="btn btn-sm"
+                        style="cursor: default; background: #f8f9fa; border: 1px solid #dee2e6; color: #2d3436;">
+                        Page <%= pagination.page %> of <%= pagination.totalPages %>
+                    </span>
+
+                    <% if (pagination.hasNext) { %>
+                        <a href="/admin/vehicles?page=<%= pagination.nextPage %>" class="btn btn-primary btn-sm">Next <i
+                                class="fas fa-chevron-right"></i></a>
+                        <% } %>
+        </div>
+        <% } %>
+</div>
